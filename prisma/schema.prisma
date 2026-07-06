@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MECHANIC
+  ADMIN
+}
+
+enum MechanicLevel {
+  EXPERT
+  MEDIUM
+  NEW_RECRUIT
+  TRAINEE
+}
+
+enum IssueStatus {
+  ISSUED
+  RETURNED
+}
+
+model User {
+  id        Int           @id @default(autoincrement())
+  name      String
+  email     String        @unique
+  mobile    String        @unique @db.VarChar(10)
+  password  String
+  picture   String?
+  level     MechanicLevel?
+  role      UserRole      @default(MECHANIC)
+  createdAt DateTime      @default(now())
+  issues    IssueRecord[]
+}
+
+model Tool {
+  id              Int           @id @default(autoincrement())
+  name            String
+  category        String
+  image           String?
+  inventoryNumber String        @unique
+  quantity        Int           @default(0)
+  createdAt       DateTime      @default(now())
+  issues          IssueRecord[]
+}
+
+model IssueRecord {
+  id         Int         @id @default(autoincrement())
+  mechanicId Int
+  toolId     Int
+  quantity   Int
+  status     IssueStatus @default(ISSUED)
+  issuedAt   DateTime    @default(now())
+  returnedAt DateTime?
+  mechanic   User        @relation(fields: [mechanicId], references: [id])
+  tool       Tool        @relation(fields: [toolId], references: [id])
+}
